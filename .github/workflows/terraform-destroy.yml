@@ -1,0 +1,47 @@
+name: Terraform Destroy
+
+# Manual destroy of an example stack via the libre-devops/terraform-gcp action. This workflow only
+# ever runs on a manual dispatch (no push/PR trigger), so nothing is destroyed automatically; it is
+# here for on-demand teardowns. Lint/scan/policy gates are skipped on a destroy run by the action. It
+# needs the identity, project and state bucket the organisation bootstrap publishes to the organisation.
+on:
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: Example stack to destroy.
+        type: choice
+        options: [minimal, complete]
+        default: minimal
+      workspace:
+        description: Terraform workspace (environment).
+        type: string
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  destroy:
+    name: Plan-destroy and destroy (${{ inputs.stack }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Plan-destroy and destroy the example
+        uses: libre-devops/terraform-gcp@718ca0c8a106d8bd8745755bc331f2e38b8b3e55 # v1.0.0
+        with:
+          terraform-code-location: examples
+          terraform-stack-to-run-json: '["${{ inputs.stack }}"]'
+          terraform-workspace: ${{ inputs.workspace }}
+          terraform-version: 1.17.3
+          run-terraform-plan: false
+          run-terraform-plan-destroy: true
+          run-terraform-destroy: true
+          gcp-workload-identity-provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          gcp-service-account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          gcp-project-id: ${{ secrets.GCP_PROJECT_ID }}
+          gcp-region: ${{ vars.GCP_REGION }}
+          backend-bucket: ${{ secrets.GCP_TFSTATE_BUCKET }}

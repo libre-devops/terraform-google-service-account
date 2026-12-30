@@ -1,0 +1,29 @@
+# Trivy scan waivers for this module.
+#
+# This is the machine-applied source of truth for security-scan exceptions: Invoke-LdoTrivy (and
+# therefore `just scan`, `just validate`, and the CI scan) passes this file with --ignorefile, so a
+# waived finding stops failing the build. Every entry MUST also have a row in the "Security scan
+# exceptions" table in HEADER.md, with the same id and a justification, so the waiver is auditable.
+#
+# Rules:
+#   - Only waive a finding you have a real, defensible reason to waive. HIGH/CRITICAL is otherwise
+#     merge-blocking (see the Libre DevOps Terraform standard); a waiver is a deliberate, reviewed
+#     decision, never a way to quiet a finding you should fix.
+#   - Prefer scoping with paths so the waiver only applies where intended. Trivy reports a path
+#     relative to the scan target, so an example's main.tf is examples/minimal/main.tf from a
+#     repo-root scan and main.tf when the example folder itself is scanned: list both.
+#   - Where the finding is out of this module's scope, point the justification at the Libre DevOps
+#     module that does address it.
+#
+# Format (uncomment and adapt; keep HEADER.md in sync):
+#
+# misconfigurations:
+#   - id: GCP-0007
+#     paths:
+#       - "examples/complete/main.tf"
+#       - "main.tf"
+#     statement: >-
+#       The example gives its account a basic role to show the warning the plan raises. A real
+#       stack names the roles the account's job needs.
+
+misconfigurations: []
